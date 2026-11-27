@@ -281,7 +281,7 @@ def main(argv=None, now=None, source=None):
         day = date.fromisoformat(args.date)
         cutoff = fetch_day.cutoff_for(day)
         if now < cutoff:
-            print(json.dumps({"skipped": True, "reason": "before 14:30 HKT", "cutoff": cutoff.isoformat()}))
+            print(json.dumps({"skipped": True, "reason": "before 14:30 HKT", "cutoff": cutoff.isoformat(), "date": args.date}))
             return 0
         days = [day]
     else:

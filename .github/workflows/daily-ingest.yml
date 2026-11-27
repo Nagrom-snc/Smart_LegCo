@@ -2,12 +2,15 @@ name: Daily ingest
 
 on:
   schedule:
-    # 14:30 Asia/Hong_Kong. GitHub schedules use UTC and may start late.
-    - cron: "30 6 * * *"
+    # 14:41 Asia/Hong_Kong. Off the busy :00 and :30 slots; GitHub may still
+    # start late, which is safe because every file is judged by its
+    # Last-Modified against that day's 14:30 cutoff, and missed days are
+    # caught up on the next run.
+    - cron: "41 6 * * *"
   workflow_dispatch:
     inputs:
       date:
-        description: "Hong Kong date YYYY-MM-DD. Leave empty for today in Asia/Hong_Kong."
+        description: "Re-read this Hong Kong date YYYY-MM-DD. Leave empty to catch up every missed day."
         required: false
         type: string
 
@@ -15,9 +18,14 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: daily-ingest
+  cancel-in-progress: false
+
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -25,49 +33,59 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
+
       - name: Ingest
         id: ingest
-        continue-on-error: true
-        run: |
-          set +e
-          if [ -n "${{ inputs.date }}" ]; then
-            python3 scripts/ingest.py --date "${{ inputs.date }}" | tee /tmp/ingest.json
-          else
-            python3 scripts/ingest.py | tee /tmp/ingest.json
-          fi
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
-
-      - name: Open a pull request
         env:
-          GH_TOKEN: ${{ github.token }}
-          INGEST_EXIT: ${{ steps.ingest.outputs.exit_code }}
           INPUT_DATE: ${{ inputs.date }}
         run: |
-          set -eu
+          set +e
           if [ -n "$INPUT_DATE" ]; then
-            day="$INPUT_DATE"
+            python3 scripts/ingest.py --date "$INPUT_DATE" > "$RUNNER_TEMP/ingest.json"
           else
-            day="$(python3 -c 'import json; print(json.load(open("/tmp/ingest.json")).get("date") or "")' 2>/dev/null || true)"
-            if [ -z "$day" ]; then
-              day="$(TZ=Asia/Hong_Kong date +%F)"
-            fi
+            python3 scripts/ingest.py > "$RUNNER_TEMP/ingest.json"
           fi
-          branch="ingest/${day}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add data
+          code=$?
+          cat "$RUNNER_TEMP/ingest.json"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          # 3 means some PDFs failed to download; the snapshot is complete
+          # and the files are retried next run. Anything else is a crash,
+          # and nothing is committed.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then
+            exit "$code"
+          fi
+
+      - name: Check data
+        run: python3 scripts/check_data.py
+
+      - name: Merge into main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A data
           if git diff --cached --quiet; then
             echo "No data changes."
-            exit "${INGEST_EXIT:-0}"
+            exit 0
           fi
-          git commit -m "ingest: ${day} 14:30 HKT"
-          git push --force-with-lease -u origin "$branch"
-          if gh pr view "$branch" --json url --jq .url >/dev/null 2>&1; then
-            gh pr comment "$branch" --body "Updated the ${day} ingest. Ingest exit code: ${INGEST_EXIT:-0}."
-          else
-            gh pr create --base main --head "$branch" \
+          day="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["date"])' "$RUNNER_TEMP/ingest.json")"
+          branch="ingest/${day}"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "ingest: ${day} 14:30 HKT"
+          git push --force origin "HEAD:refs/heads/${branch}"
+          url="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // ""')"
+          if [ -z "$url" ]; then
+            url="$(gh pr create --base main --head "$branch" \
               --title "ingest: ${day} 14:30 HKT" \
-              --body "Daily LegCo ingest for ${day} at 14:30 Asia/Hong_Kong. Ingest exit code: ${INGEST_EXIT:-0}."
+              --body "Daily LegCo ingest up to ${day} at 14:30 Asia/Hong_Kong. scripts/check_data.py passed before this commit.")"
           fi
-          exit "${INGEST_EXIT:-0}"
+          gh pr merge "$url" --squash --delete-branch
+
+      - name: Fail when downloads failed
+        if: steps.ingest.outputs.exit_code == '3'
+        run: |
+          echo "::error::Some PDFs failed to download. The data that did arrive is merged; the next run retries the rest."
+          exit 1
