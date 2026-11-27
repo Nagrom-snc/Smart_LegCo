@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write data/meetings.csv from every data/*/snapshot.json.
+"""Write data/meetings.csv from every data/snapshots/*.json.
 
 Two row kinds share one file. 紀錄種類 tells them apart.
 
@@ -12,11 +12,12 @@ votes_after_cutoff are left out too.
 """
 
 import csv
-import hashlib
+import io
 import json
-import subprocess
-from datetime import datetime, timezone
+import sys
 from pathlib import Path
+
+import store
 
 COLUMNS = (
     "紀錄種類",
@@ -74,7 +75,7 @@ def label(table, value):
     return table.get(value, str(value))
 
 
-def rows_from(snapshot):
+def rows_from(snapshot, manifest):
     rows = []
     for meeting in snapshot.get("meetings", []):
         start = meeting.get("start_time") or ""
@@ -87,10 +88,12 @@ def rows_from(snapshot):
             row["議程項目"] = agenda_subject(meeting, doc.get("item_key"))
             row["文件名稱"] = doc.get("title") or doc.get("paper_label") or ""
             row["網址"] = doc.get("url") or ""
-            row["本地路徑"] = doc.get("local_path") or ""
-            if row["本地路徑"]:
-                row["下載時間"] = doc.get("downloaded_at") or ""
-                row["SHA256"] = doc.get("sha256") or ""
+            rel = store.store_path(doc.get("url"))
+            entry = manifest.get(rel) if rel and doc.get("on_site_at_cutoff") else None
+            if entry and not entry.get("omitted"):
+                row["本地路徑"] = rel
+                row["下載時間"] = entry.get("downloaded_at") or ""
+                row["SHA256"] = entry.get("sha256") or ""
             rows.append(row)
         for motion in meeting.get("motions") or []:
             decision = meeting_base(meeting, clock)
@@ -103,88 +106,38 @@ def rows_from(snapshot):
     return rows
 
 
-def sha256_of(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def render_csv(snapshots, manifest):
+    """CSV text, without the BOM, for snapshots given in date order."""
+    handle = io.StringIO(newline="")
+    writer = csv.DictWriter(handle, fieldnames=COLUMNS)
+    writer.writeheader()
+    for snapshot in snapshots:
+        writer.writerows(rows_from(snapshot, manifest))
+    return handle.getvalue()
 
 
-def git_added_at(repo, relpath):
-    proc = subprocess.run(
-        ["git", "log", "--follow", "-M100%", "--diff-filter=A", "--format=%cI", "--", relpath],
-        cwd=repo,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-    return lines[-1] if lines else ""
+def load_snapshots(repo):
+    return {
+        path.stem: json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted((Path(repo) / "data" / "snapshots").glob("*.json"))
+    }
 
 
-def stamp_downloads(data_dir, freshly_saved=None, now=None):
-    """Fill sha256 and downloaded_at on snapshot documents that have a local PDF.
-
-    A file saved during this run uses `now`. An older file uses the commit that
-    added it. A row with no local file keeps both fields empty.
-    """
-    data_dir = Path(data_dir)
-    repo = data_dir.parent
-    fresh = set(freshly_saved or [])
-    stamped_at = (now or datetime.now(timezone.utc)).isoformat()
-    cache = {}
-    written = 0
-    for snap_path in sorted(data_dir.glob("*/snapshot.json")):
-        snapshot = json.loads(snap_path.read_text(encoding="utf-8"))
-        changed = False
-        for meeting in snapshot.get("meetings") or []:
-            for doc in meeting.get("documents") or []:
-                rel = doc.get("local_path") or ""
-                if not rel or not (repo / rel).is_file():
-                    if doc.get("sha256") or doc.get("downloaded_at"):
-                        doc["sha256"] = None
-                        doc["downloaded_at"] = None
-                        changed = True
-                    continue
-                if rel not in cache:
-                    sha = sha256_of(repo / rel)
-                    when = stamped_at if rel in fresh else git_added_at(repo, rel)
-                    cache[rel] = (sha, when)
-                sha, when = cache[rel]
-                if not when:
-                    when = doc.get("downloaded_at") or ""
-                if doc.get("sha256") != sha or (doc.get("downloaded_at") or "") != when:
-                    doc["sha256"] = sha
-                    doc["downloaded_at"] = when or None
-                    changed = True
-        if changed:
-            snap_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            written += 1
-    return written
-
-
-def write_meetings_csv(data_dir, out=None):
-    data_dir = Path(data_dir)
-    out = Path(out) if out else data_dir / "meetings.csv"
-    rows = []
-    for path in sorted(data_dir.glob("*/snapshot.json")):
-        rows.extend(rows_from(json.loads(path.read_text(encoding="utf-8"))))
+def write_meetings_csv(repo, snapshots=None, manifest=None):
+    repo = Path(repo)
+    snapshots = load_snapshots(repo) if snapshots is None else snapshots
+    manifest = store.load_manifest(repo) if manifest is None else manifest
+    text = render_csv((snapshots[day] for day in sorted(snapshots)), manifest)
+    out = repo / "data" / "meetings.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
-    return out, len(rows)
+    out.write_bytes(("\ufeff" + text).encode("utf-8"))
+    return out, text.count("\r\n") - 1
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
-    data_dir = root / "data"
-    stamp_downloads(data_dir)
-    path, count = write_meetings_csv(data_dir)
+    path, count = write_meetings_csv(Path(__file__).resolve().parents[1])
     print(f"{path} {count}")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
