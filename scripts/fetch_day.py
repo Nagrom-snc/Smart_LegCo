@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""One 14:30 HKT run of the daily LegCo ingest, for a single date.
+"""Read LegCo for one Hong Kong date as of its 14:30 cutoff.
 
-Writes the rows that run would store. A file is stored only when its
-Last-Modified is at or before 14:30 that day. A vote is stored only when
-vote_time is at or before 14:30. This does not download PDF bytes.
-
-Every run rewrites data/meetings.csv from every snapshot under data/.
-A snapshot without that rewrite is an unfinished run.
+This is the network boundary. It returns plain dicts and writes nothing.
+A file counts as on the site only when its Last-Modified is at or before
+the cutoff; a vote counts only when vote_time is at or before the cutoff.
 """
 
-import argparse
 import email.utils
 import json
 import re
@@ -19,7 +15,6 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html import unescape
-from pathlib import Path
 
 HKT = timezone(timedelta(hours=8))
 ROOT = "https://www.legco.gov.hk"
@@ -112,157 +107,18 @@ def votes_on(day, cutoff_local):
     return kept, later
 
 
-def meeting_kind(committee_name, agenda_url=""):
-    """Top folder for a meeting. The agenda URL decides; the name is only a fallback."""
-    url = agenda_url or ""
-    name = committee_name or ""
-    if "/counmtg/" in url:
-        return "大會"
-    if "/fc/" in url:
-        return "財務委員會"
-    if "/panels/" in url:
-        return "事務委員會"
-    if "/bc/" in url:
-        return "法案委員會"
-    if "/hc/" in url:
-        return "內務委員會"
-    if "立法會會議" in name:
-        return "大會"
-    if "財務委員會" in name or "工務小組委員會" in name or "人事編制小組委員會" in name:
-        return "財務委員會"
-    if "事務委員會" in name:
-        return "事務委員會"
-    if "條例草案" in name:
-        return "法案委員會"
-    if "內務委員會" in name or "小組委員會" in name:
-        return "內務委員會"
-    return "其他"
+def is_council_meeting(agenda_url):
+    """Council sittings, continuations included, share a /counmtg/ agenda.
+
+    The name is not used: a bills committee's time note can mention 立法會會議.
+    """
+    return "/counmtg/" in (agenda_url or "")
 
 
-# Longer fragments are matched first. A paper lives under the committee that
-# published it, not under every meeting that links to it.
-HOMES = (
-    ("/hc/sub_leg/sc104/", "內務委員會", "與控煙措施有關的3項附屬法例小組委員會會議", "sc104"),
-    ("/hc/sub_leg/sc56/", "內務委員會", "與實施業權註冊制度有關的8項附屬法例小組委員會會議", "sc56"),
-    ("/hc/sub_com/hs01/", "內務委員會", "研究“生態+旅遊”事宜小組委員會會議", "hs01"),
-    ("/hc/sub_com/hs51/", "內務委員會", "發展新質生產力小組委員會會議", "hs51"),
-    ("/hc/sub_com/hs52/", "內務委員會", "人工智能及機械人技術發展事宜小組委員會會議", "hs52"),
-    ("/hc/", "內務委員會", "內務委員會會議", "hc"),
-    ("/fc/pwsc/", "財務委員會", "工務小組委員會會議", "pwsc"),
-    ("/fc/esc/", "財務委員會", "人事編制小組委員會會議", "esc"),
-    ("/fc/", "財務委員會", "財務委員會會議", "fc"),
-    ("/panels/se/", "事務委員會", "保安事務委員會和經濟發展事務委員會聯席會議", "se"),
-    ("/panels/ajls/", "事務委員會", "司法及法律事務委員會會議", "ajls"),
-    ("/panels/ca/", "事務委員會", "政制事務委員會會議", "ca"),
-    ("/panels/ci/", "事務委員會", "工商及創新科技事務委員會會議", "ci"),
-    ("/panels/dev/", "事務委員會", "發展事務委員會會議", "dev"),
-    ("/panels/ea/", "事務委員會", "環境事務委員會會議", "ea"),
-    ("/panels/ed/", "事務委員會", "教育事務委員會會議", "ed"),
-    ("/panels/edev/", "事務委員會", "經濟發展事務委員會會議", "edev"),
-    ("/panels/fa/", "事務委員會", "財經事務委員會會議", "fa"),
-    ("/panels/fseh/", "事務委員會", "食物安全及環境衞生事務委員會會議", "fseh"),
-    ("/panels/ha/", "事務委員會", "民政及文化體育事務委員會會議", "ha"),
-    ("/panels/hg/", "事務委員會", "房屋事務委員會會議", "hg"),
-    ("/panels/hs/", "事務委員會", "衞生事務委員會會議", "hs"),
-    ("/panels/itb/", "事務委員會", "資訊科技及廣播事務委員會會議", "itb"),
-    ("/panels/mp/", "事務委員會", "人力事務委員會會議", "mp"),
-    ("/panels/ps/", "事務委員會", "公務員及資助機構員工事務委員會會議", "ps"),
-    ("/panels/tp/", "事務委員會", "交通事務委員會會議", "tp"),
-    ("/panels/ws/", "事務委員會", "福利事務委員會會議", "ws"),
-    ("/bc/bc105/", "法案委員會", "《2026年醫生註冊(修訂)條例草案》委員會會議", "bc105"),
-    ("/bc/bc106/", "法案委員會", "《2026年調解(修訂)條例草案》委員會會議", "bc106"),
-    ("/bc/bc107/", "法案委員會", "《2026年印花税(修訂)(第3號)條例草案》委員會會議", "bc107"),
-    ("/bc/bc52/", "法案委員會", "《2026年税務(修訂)(知識產權開支的税項扣除)條例草案》委員會會議", "bc52"),
-    ("/counmtg/", "大會", "立法會會議", "cm"),
-    ("/bills/", "大會", "立法會會議", "b"),
-    ("/subleg/", "大會", "立法會會議", ""),
-    ("/brief/", "大會", "立法會會議", ""),
-    ("/sec/", "大會", "立法會會議", ""),
-)
-
-
-def stable_committee(name):
-    name = re.sub(r"[（(].*?[）)]", "", name or "").strip()
-    name = name.replace("特別會議", "會議")
-    if "延續" in name:
-        return "立法會會議"
-    return name or "其他"
-
-
-def is_council_meeting(committee_name, agenda_url=""):
-    """Council business only. A time note that mentions 立法會會議 is not a council meeting."""
-    if "/counmtg/" in (agenda_url or ""):
-        return True
-    return stable_committee(committee_name) == "立法會會議"
-
-
-def match_home(url):
-    path = urllib.parse.urlparse(url or "").path
-    for fragment, kind, committee, code in HOMES:
-        if fragment in path:
-            return kind, committee, code
-    report = re.search(r"/bc/([a-z0-9]+)/reports/", path)
-    if report:
-        return "大會", "立法會會議", report.group(1)
-    return None
-
-
-def date_after_code(filename, code):
-    if not code:
-        return None
-    found = re.search(re.escape(code) + r"(20\d{2})(\d{2})(\d{2})", filename or "", re.I)
-    if not found:
-        return None
-    year, month, day = int(found.group(1)), int(found.group(2)), int(found.group(3))
-    try:
-        datetime(year, month, day)
-    except ValueError:
-        return None
-    return f"{year:04d}-{month:02d}-{day:02d}"
-
-
-def agenda_day(agenda_url):
-    found = re.search(r"(20\d{2})(\d{2})(\d{2})\.htm", agenda_url or "")
-    if not found:
-        return None
-    year, month, day = int(found.group(1)), int(found.group(2)), int(found.group(3))
-    try:
-        datetime(year, month, day)
-    except ValueError:
-        return None
-    return f"{year:04d}-{month:02d}-{day:02d}"
-
-
-def find_existing(kind, committee, filename, root):
-    base = Path(root) / "data" / kind / committee
-    if not base.is_dir():
-        return None
-    matches = sorted(path.relative_to(root).as_posix() for path in base.glob(f"*/{filename}") if path.is_file())
-    return matches[0] if matches else None
-
-
-def pdf_path(committee_name, meeting_date, url, ready, agenda_url="", root=None):
-    path = urllib.parse.urlparse(url or "").path
-    if not ready or not path.lower().endswith(".pdf"):
-        return None
-    filename = path.rsplit("/", 1)[-1]
-    home = match_home(url)
-    if home:
-        kind, committee, code = home
-    else:
-        kind = meeting_kind(committee_name, agenda_url)
-        committee = stable_committee(committee_name)
-        code = ""
-    if root is None:
-        root = Path(__file__).resolve().parents[1]
-    found = find_existing(kind, committee, filename, root)
-    if found:
-        return found
-    dated = date_after_code(filename, code)
-    agenda_home = match_home(agenda_url)
-    if dated is None and home and agenda_home and agenda_home[:2] == home[:2]:
-        dated = agenda_day(agenda_url)
-    return f"data/{kind}/{committee}/{dated or meeting_date}/{filename}"
+def session(agenda_url, day):
+    """The /yrNNNN/ session folder the agenda lives in."""
+    found = re.search(r"/(yr\d{4})/", agenda_url or "")
+    return found.group(1) if found else f"yr{day.year}"
 
 
 def probe(url, cutoff_utc):
@@ -331,18 +187,17 @@ def one_meeting(row, day, cutoff, kept_votes):
     if minutes:
         minutes.update({"role": "minutes", "paper_label": None, "title": "會議紀要", "item_key": None})
     voting_sheet = None
-    if is_council_meeting(row.get("subject_chi") or "", agenda_url):
+    council = is_council_meeting(agenda_url)
+    if council:
         voting_sheet = probe(
-            f"{ROOT}/yr2026/chinese/counmtg/voting/v{day.strftime('%Y%m%d')}.pdf",
+            f"{ROOT}/{session(agenda_url, day)}/chinese/counmtg/voting/v{day.strftime('%Y%m%d')}.pdf",
             cutoff_utc,
         )
         voting_sheet.update({"role": "voting_sheet", "paper_label": None, "title": "表決結果", "item_key": None})
-    motions = kept_votes if is_council_meeting(row.get("subject_chi") or "", agenda_url) else []
+    motions = kept_votes if council else []
     stored_minutes = bool(minutes and minutes["on_site_at_cutoff"])
     committee = row["subject_chi"]
     docs = documents + [d for d in (minutes, voting_sheet) if d]
-    for doc in docs:
-        doc["local_path"] = pdf_path(committee, day.isoformat(), doc["url"], doc["on_site_at_cutoff"], agenda_url)
     return {
         "meet_id": row["meet_id"],
         "meeting_date": day.isoformat(),
@@ -379,34 +234,11 @@ def build_snapshot(day, now=None):
 
 def minutes_url(agenda_url, day):
     stamp = day.strftime("%Y%m%d")
-    if "/counmtg/" in agenda_url:
-        return f"{ROOT}/yr2026/chinese/counmtg/floor/cm{stamp}-confirm-ec.pdf"
+    year = session(agenda_url, day)
+    if is_council_meeting(agenda_url):
+        return f"{ROOT}/{year}/chinese/counmtg/floor/cm{stamp}-confirm-ec.pdf"
     match = re.search(r"/chinese/(.+)/agenda/([a-z0-9]+)\d{8}\.htm", agenda_url)
     if not match:
         return None
     folder, code = match.group(1), match.group(2)
-    return f"{ROOT}/yr2026/chinese/{folder}/minutes/{code}{stamp}.pdf"
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    parser.add_argument("--out", required=True)
-    args = parser.parse_args()
-    day = datetime.fromisoformat(args.date).date()
-    out = build_snapshot(day)
-    path = Path(args.out)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(path)
-    data_dir = Path(__file__).resolve().parents[1] / "data"
-    if data_dir not in path.resolve().parents:
-        raise SystemExit(f"{path} is outside {data_dir}; the CSV only reads snapshots there")
-    from export_meetings_csv import write_meetings_csv
-
-    csv_path, count = write_meetings_csv(data_dir)
-    print(f"{csv_path} {count}")
-
-
-if __name__ == "__main__":
-    main()
+    return f"{ROOT}/{year}/chinese/{folder}/minutes/{code}{stamp}.pdf"
