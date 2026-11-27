@@ -11,7 +11,7 @@
       "venue_name": "會議廳",
       "meeting_type": "公開會議",
       "follow_up_until": "2026-12-17",
-      "status": "open",
+      "status": "complete",
       "agenda_page": {
         "http_status": 200,
         "last_modified": "2026-11-25T02:48:32+00:00",
@@ -368,10 +368,10 @@
         },
         {
           "url": "https://www.legco.gov.hk/yr2026/chinese/counmtg/floor/cm20261126-confirm-ec.pdf",
-          "http_status": 404,
-          "last_modified": null,
-          "bytes": null,
-          "on_site_at_cutoff": false,
+          "http_status": 200,
+          "last_modified": "2026-11-26T09:44:19+00:00",
+          "bytes": 1434903,
+          "on_site_at_cutoff": true,
           "role": "minutes",
           "paper_label": null,
           "title": "會議紀要",

@@ -1,0 +1,654 @@
+{
+  "meetings": [
+    {
+      "meet_id": 168609,
+      "meeting_date": "2026-11-27",
+      "start_time": "2026-11-27T14:30:00",
+      "committee_name": "內務委員會會議",
+      "agenda_url": "https://www.legco.gov.hk/yr2026/chinese/hc/agenda/hc20261127.htm",
+      "venue_name": "會議室1",
+      "meeting_type": "公開會議",
+      "follow_up_until": "2026-12-18",
+      "status": "open",
+      "agenda_page": {
+        "http_status": 200,
+        "last_modified": "2026-11-27T02:28:47+00:00",
+        "on_site_at_cutoff": true
+      },
+      "agenda_items": [
+        {
+          "item_key": "I",
+          "title": "續議事項"
+        },
+        {
+          "item_key": "II",
+          "title": "法律事務部就法案及附屬法例所擬備的報告"
+        },
+        {
+          "item_key": "III",
+          "title": "將於2026年12月2日立法會會議席上處理的事項"
+        },
+        {
+          "item_key": "IV",
+          "title": "將於2026年12月9日立法會會議席上處理的事項"
+        },
+        {
+          "item_key": "V",
+          "title": "法案委員會及小組委員會報告"
+        },
+        {
+          "item_key": "VI",
+          "title": "法案委員會及小組委員會的情況"
+        },
+        {
+          "item_key": "VII",
+          "title": "其他事項"
+        }
+      ],
+      "documents": [
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611131.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-13T01:37:21+00:00",
+          "bytes": 512551,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年強制性公積金計劃(修訂)條例草案》",
+          "title": "《2026年強制性公積金計劃(修訂)條例草案》",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127ls-67-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T06:47:21+00:00",
+          "bytes": 302830,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "LS67/2026",
+          "title": "LS67/2026",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611132.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-13T01:37:21+00:00",
+          "bytes": 1145522,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年性罪行法例(修訂)條例草案》",
+          "title": "《2026年性罪行法例(修訂)條例草案》",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127ls-68-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-25T09:36:51+00:00",
+          "bytes": 424815,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "LS68/2026",
+          "title": "LS68/2026",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611133.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-13T01:37:22+00:00",
+          "bytes": 1694584,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《藥物及醫療器械監督管理中心條例草案》",
+          "title": "《藥物及醫療器械監督管理中心條例草案》",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127ls-69-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T03:44:21+00:00",
+          "bytes": 395002,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "LS69/2026",
+          "title": "LS69/2026",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611134.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-13T01:37:21+00:00",
+          "bytes": 377443,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年教育(修訂)條例草案》",
+          "title": "《2026年教育(修訂)條例草案》",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127ls-70-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T03:45:03+00:00",
+          "bytes": 303727,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "LS70/2026",
+          "title": "LS70/2026",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127ls-71-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-25T09:39:18+00:00",
+          "bytes": 273121,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "LS71/2026",
+          "title": "LS71/2026",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/tc/legco-business/council/questions.html?2026&d=2026-12-02",
+          "http_status": 200,
+          "last_modified": "2026-01-22T04:04:32+00:00",
+          "bytes": 4588,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "質詢",
+          "title": "質詢",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611201.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-20T01:12:44+00:00",
+          "bytes": 1847697,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年虛擬資產服務法例(修訂)條例草案》",
+          "title": "《2026年虛擬資產服務法例(修訂)條例草案》",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611271.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-27T01:16:27+00:00",
+          "bytes": 1531408,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年消防(修訂)條例草案》",
+          "title": "《2026年消防(修訂)條例草案》",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611272.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-27T01:16:27+00:00",
+          "bytes": 359874,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《定額罰款(消防)條例草案》",
+          "title": "《定額罰款(消防)條例草案》",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/tc/legco-business/council/bills.html?bill_key=10014&session=2026",
+          "http_status": 200,
+          "last_modified": "2025-10-24T06:11:48+00:00",
+          "bytes": 1586,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年僱員再培訓(修訂)條例草案》",
+          "title": "《2026年僱員再培訓(修訂)條例草案》",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/subleg/positive/cm20261202cb2-1539-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-12T09:10:02+00:00",
+          "bytes": 172724,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "根據《法律援助條例》第7(a)條動議的擬議決議案",
+          "title": "根據《法律援助條例》第7(a)條動議的擬議決議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/subleg/positive/cm20261202cb2-1539-2-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-12T09:10:02+00:00",
+          "bytes": 208547,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "根據《法律援助條例》第22A條動議的擬議決議案",
+          "title": "根據《法律援助條例》第22A條動議的擬議決議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/subleg/positive/cm20261202cb2-1539-3-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-12T09:10:01+00:00",
+          "bytes": 354218,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "根據《刑事訴訟程序條例》第9A條動議的擬議決議案",
+          "title": "根據《刑事訴訟程序條例》第9A條動議的擬議決議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/counmtg/papers/cm20261202cb2-1617-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T08:49:16+00:00",
+          "bytes": 207370,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "根據《基本法》第七十五條動議的擬議決議案",
+          "title": "根據《基本法》第七十五條動議的擬議決議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/counmtg/motion/m_papers/cm20261202cb1-1499-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T01:36:21+00:00",
+          "bytes": 178974,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "\"全面加強支援照顧者\"議案",
+          "title": "\"全面加強支援照顧者\"議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/counmtg/motion/m_papers/cm20261202cb1-1500-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T01:36:21+00:00",
+          "bytes": 165922,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "\"推廣打醮文化，說好中國故事\"議案",
+          "title": "\"推廣打醮文化，說好中國故事\"議案",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/tc/legco-business/council/questions.html?2026&d=2026-12-09",
+          "http_status": 200,
+          "last_modified": "2026-01-22T04:04:32+00:00",
+          "bytes": 4588,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "質詢",
+          "title": "質詢",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611273.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-27T01:16:27+00:00",
+          "bytes": 1564452,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《數碼平台工作者補償條例草案》",
+          "title": "《數碼平台工作者補償條例草案》",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/bills/b202611274.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-27T01:16:26+00:00",
+          "bytes": 810200,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "《2026年商船(註冊)(修訂)條例草案》",
+          "title": "《2026年商船(註冊)(修訂)條例草案》",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/counmtg/motion/m_papers/cm20261209cb1-1545-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T01:44:17+00:00",
+          "bytes": 118806,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "\"優化'平安三寶'執行及推廣機制\"議案",
+          "title": "\"優化'平安三寶'執行及推廣機制\"議案",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127cb1-1532-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T03:45:39+00:00",
+          "bytes": 1083804,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "CB(1)1532/2026",
+          "title": "CB(1)1532/2026",
+          "item_key": "V"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127cb3-1455-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-25T09:39:43+00:00",
+          "bytes": 1764162,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "CB(3)1455/2026",
+          "title": "CB(3)1455/2026",
+          "item_key": "V"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127cb2-1651-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-26T08:48:55+00:00",
+          "bytes": 860503,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "CB(2)1651/2026",
+          "title": "CB(2)1651/2026",
+          "item_key": "V"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/papers/hc20261127cb2-1652-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-25T11:29:42+00:00",
+          "bytes": 415343,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "CB(2)1652/2026",
+          "title": "CB(2)1652/2026",
+          "item_key": "VI"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/hc/minutes/hc20261127.pdf",
+          "http_status": 404,
+          "last_modified": null,
+          "bytes": null,
+          "on_site_at_cutoff": false,
+          "role": "minutes",
+          "paper_label": null,
+          "title": "會議紀要",
+          "item_key": null
+        }
+      ],
+      "motions": []
+    },
+    {
+      "meet_id": 168838,
+      "meeting_date": "2026-11-27",
+      "start_time": "2026-11-27T15:00:00",
+      "committee_name": "財務委員會會議(或介乎下午2時45分至3時正之間的較早時間)",
+      "agenda_url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/agenda/fc20261127.htm",
+      "venue_name": "會議室1",
+      "meeting_type": "公開會議",
+      "follow_up_until": "2026-12-18",
+      "status": "open",
+      "agenda_page": {
+        "http_status": 200,
+        "last_modified": "2026-11-26T04:09:14+00:00",
+        "on_site_at_cutoff": true
+      },
+      "agenda_items": [
+        {
+          "item_key": "I",
+          "title": "35NB 在和合石墳場興建火葬場"
+        },
+        {
+          "item_key": "II",
+          "title": "873CL 元朗大旗嶺的工地平整及基礎設施工程及874CL元朗十八鄉的工地平整及基礎設施工程"
+        },
+        {
+          "item_key": "III",
+          "title": "在司法機構保留一個首長級丙級政務官有時限職位及開設一個高級首席行政主任有時限職位"
+        },
+        {
+          "item_key": "IV",
+          "title": "2026-27年度司法人員薪酬調整"
+        }
+      ],
+      "documents": [
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月4日",
+          "title": "2026年11月4日",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/papers/f26-41c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T07:50:34+00:00",
+          "bytes": 142617,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "FCR(2026-27)41",
+          "title": "FCR(2026-27)41",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/papers/P26-17-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-10-28T03:17:21+00:00",
+          "bytes": 7002643,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "PWSC(2026-27)17",
+          "title": "PWSC(2026-27)17",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/fseh/minutes/fseh20261013.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-04T05:53:56+00:00",
+          "bytes": 1097305,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/papers/pwsc20261104pwsc-117-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-23T03:11:06+00:00",
+          "bytes": 4383039,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "補充資料",
+          "title": "補充資料",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月4日",
+          "title": "2026年11月4日",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/papers/f26-42c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T07:51:48+00:00",
+          "bytes": 161242,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "FCR(2026-27)42",
+          "title": "FCR(2026-27)42",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/papers/P26-18-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-10-28T03:17:42+00:00",
+          "bytes": 24091988,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "PWSC(2026-27)18",
+          "title": "PWSC(2026-27)18",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/hg/minutes/hg20260706.pdf",
+          "http_status": 200,
+          "last_modified": "2026-07-17T08:41:53+00:00",
+          "bytes": 1169266,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/hg/papers/hg20260706cb1-1328-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-10-28T03:42:27+00:00",
+          "bytes": 2438435,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "補充資料",
+          "title": "補充資料",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/papers/pwsc20261104pwsc-121-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-25T04:56:26+00:00",
+          "bytes": 1060703,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "補充資料",
+          "title": "補充資料",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/esc/minutes/esc20261111.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-23T03:13:27+00:00",
+          "bytes": 1091263,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月11日",
+          "title": "2026年11月11日",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/papers/f26-43c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T07:52:35+00:00",
+          "bytes": 206500,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "FCR(2026-27)43",
+          "title": "FCR(2026-27)43",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/esc/papers/e26-7-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-04T08:15:08+00:00",
+          "bytes": 499923,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "EC(2026-27)7",
+          "title": "EC(2026-27)7",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/ajls/minutes/ajls20261026.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-05T06:19:09+00:00",
+          "bytes": 1281869,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/esc/minutes/esc20261111.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-23T03:13:27+00:00",
+          "bytes": 1091263,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/esc/papers/esc20261111esc-52-1-c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T06:16:48+00:00",
+          "bytes": 870138,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "補充資料",
+          "title": "補充資料",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/papers/f26-44c.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-19T07:53:28+00:00",
+          "bytes": 361058,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "FCR(2026-27)44",
+          "title": "FCR(2026-27)44",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/ajls/minutes/ajls20261026.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-05T06:19:09+00:00",
+          "bytes": 1281869,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "IV"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/fc/minutes/fc20261127.pdf",
+          "http_status": 404,
+          "last_modified": null,
+          "bytes": null,
+          "on_site_at_cutoff": false,
+          "role": "minutes",
+          "paper_label": null,
+          "title": "會議紀要",
+          "item_key": null
+        }
+      ],
+      "motions": []
+    }
+  ],
+  "as_of": "2026-11-27T14:30:00+08:00",
+  "observed_at": "2026-11-27T21:50:00.742496+00:00",
+  "votes_after_cutoff": []
+}
