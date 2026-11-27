@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "Re-read this Hong Kong date YYYY-MM-DD. Leave empty to catch up every missed day."
+        description: "Re-read Hong Kong dates: 2026-11-20, a range 2026-11-23..2026-11-26, or a comma list. Leave empty to catch up every missed day."
         required: false
         type: string
 

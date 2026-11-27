@@ -309,6 +309,22 @@ class RunTest(unittest.TestCase):
         self.assertEqual(row["本地路徑"], "")
         self.assertEqual(check_data.problems(self.repo)[0], [])
 
+    def test_a_date_range_rereads_each_day_once_in_order(self):
+        source = FakeLegCo()
+        with self.assertRaises(SystemExit) as backwards, contextlib.redirect_stderr(io.StringIO()):
+            ingest.main(["--date", "2026-11-25..2026-11-23", "--repo", str(self.repo)], now=at("2026-11-28"), source=source)
+        self.assertEqual(backwards.exception.code, 2)
+        self.assertEqual(source.built, [])
+        code = quiet(ingest.main, ["--date", "2026-11-23..2026-11-26,2026-11-24", "--repo", str(self.repo)],
+                     now=at("2026-11-28"), source=source)
+        self.assertEqual(code, 0)
+        self.assertEqual(source.built, ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"])
+
+    def test_a_range_leaves_out_days_whose_cutoff_has_not_passed(self):
+        source = FakeLegCo()
+        quiet(ingest.main, ["--date", "2026-11-27..2026-11-28", "--repo", str(self.repo)], now=at("2026-11-28", 10), source=source)
+        self.assertEqual(source.built, ["2026-11-27"])
+
     def test_loaded_snapshots_are_keyed_by_date(self):
         ingest.run([date(2026, 11, 9)], at("2026-11-09"), self.repo, source=FakeLegCo())
         self.assertEqual(list(load_snapshots(self.repo)), ["2026-11-09"])

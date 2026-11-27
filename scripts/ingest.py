@@ -3,16 +3,18 @@
 
     python3 scripts/ingest.py                  # catch up every missed day
     python3 scripts/ingest.py --date 2026-11-20
+    python3 scripts/ingest.py --date 2026-11-23..2026-11-26
 
 With no date, every Hong Kong day from the day after the latest snapshot up
 to the latest day whose 14:30 cutoff has passed is ingested, at most
 CATCH_UP_DAYS of them. When none is missing the run still retries failed
 downloads and rewrites the CSV, so a rerun converges instead of skipping.
 
---date reads that day again at its own cutoff and merges the result into
+--date reads those days again, each at its own cutoff, and merges the result into
 the stored snapshot. What an earlier run stored is kept: a document seen on
 the site stays, and complete or expired meetings stay that way. Before
-14:30 on the chosen date the run reads nothing and writes nothing.
+14:30 on a chosen date that date is left out; when none is due the run
+reads nothing and writes nothing.
 
 Open meetings from earlier days are read again on each run day until their
 minutes are on the site or follow_up_until has passed.
@@ -40,6 +42,7 @@ HKT = fetch_day.HKT
 CATCH_UP_DAYS = 14
 EXIT_DOWNLOAD_FAILED = 3
 TERMINAL = ("complete", "expired")
+MAX_DATE_RANGE = 31
 
 
 class LegCo:
@@ -199,6 +202,25 @@ def missing_days(now, snapshots):
     return [start + timedelta(days=offset) for offset in range((due - start).days + 1)]
 
 
+def parse_days(text):
+    """YYYY-MM-DD, a range A..B, or a comma list of either, as sorted dates."""
+    days = set()
+    for part in text.replace(" ", "").split(","):
+        if not part:
+            continue
+        first, _, last = part.partition("..")
+        start = date.fromisoformat(first)
+        end = date.fromisoformat(last) if last else start
+        if end < start:
+            raise ValueError(f"{part}: the range ends before it starts")
+        days.update(start + timedelta(days=offset) for offset in range((end - start).days + 1))
+    if not days:
+        raise ValueError("no date given")
+    if len(days) > MAX_DATE_RANGE:
+        raise ValueError(f"{len(days)} days asked for; at most {MAX_DATE_RANGE} per run")
+    return sorted(days)
+
+
 def snapshot_text(payload):
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
@@ -296,18 +318,24 @@ def export_sqlite(path, snapshots, manifest):
 
 def main(argv=None, now=None, source=None):
     parser = argparse.ArgumentParser(description="Run the 14:30 HKT LegCo ingest.")
-    parser.add_argument("--date", help="Read this Hong Kong date YYYY-MM-DD again. Omit to catch up missed days.")
+    parser.add_argument(
+        "--date",
+        help="Read these Hong Kong dates again: YYYY-MM-DD, A..B or a comma list. Omit to catch up missed days.",
+    )
     parser.add_argument("--repo", default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--no-follow-up", action="store_true", help="Do not re-read earlier open meetings.")
     args = parser.parse_args(argv)
     now = now or datetime.now(HKT)
     if args.date:
-        day = date.fromisoformat(args.date)
-        cutoff = fetch_day.cutoff_for(day)
-        if now < cutoff:
-            print(json.dumps({"skipped": True, "reason": "before 14:30 HKT", "cutoff": cutoff.isoformat(), "date": args.date}))
+        try:
+            asked = parse_days(args.date)
+        except ValueError as err:
+            parser.error(f"--date {args.date}: {err}")
+        days = [day for day in asked if now >= fetch_day.cutoff_for(day)]
+        if not days:
+            cutoff = fetch_day.cutoff_for(asked[0])
+            print(json.dumps({"skipped": True, "reason": "before 14:30 HKT", "cutoff": cutoff.isoformat(), "date": asked[-1].isoformat()}))
             return 0
-        days = [day]
     else:
         days = missing_days(now, load_snapshots(args.repo))
     result = run(days, now, args.repo, source=source, follow=not args.no_follow_up)
