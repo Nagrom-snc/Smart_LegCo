@@ -137,6 +137,24 @@ def merge_snapshot(stored, fresh, day):
     return payload
 
 
+def take_moved(snapshots, fresh, day):
+    """Remove meetings that LegCo now lists on day from the other days they were stored on."""
+    wanted = {meeting["meet_id"] for meeting in fresh["meetings"]}
+    moved = []
+    for other, payload in snapshots.items():
+        if other == day.isoformat():
+            continue
+        keep = []
+        for meeting in payload.get("meetings") or []:
+            if meeting["meet_id"] in wanted:
+                moved.append(dict(meeting, meeting_date=day.isoformat(), follow_up_until=(day + timedelta(days=21)).isoformat(),
+                                  status="open" if meeting.get("status") == "expired" else meeting.get("status")))
+            else:
+                keep.append(meeting)
+        payload["meetings"] = keep
+    return moved
+
+
 def follow_up(snapshots, run_day, source):
     cutoff = fetch_day.cutoff_for(run_day)
     followed = []
@@ -145,7 +163,10 @@ def follow_up(snapshots, run_day, source):
             continue
         meetings = snapshots[day]["meetings"]
         for index, meeting in enumerate(meetings):
-            if meeting.get("status") != "open" or meeting["follow_up_until"] < run_day.isoformat():
+            if meeting.get("status") != "open":
+                continue
+            if meeting["follow_up_until"] < run_day.isoformat():
+                settle(meeting, run_day)
                 continue
             meetings[index] = settle(merge_meeting(meeting, source.refresh(meeting, cutoff)), run_day)
             followed.append(meeting["meet_id"])
@@ -188,7 +209,10 @@ def run(days, now, repo, source=None, follow=True):
     snapshots = load_snapshots(repo)
     followed = []
     for day in days:
-        snapshots[day.isoformat()] = merge_snapshot(snapshots.get(day.isoformat()), source.build_snapshot(day, now), day)
+        fresh = source.build_snapshot(day, now)
+        stored = snapshots.get(day.isoformat()) or {"meetings": []}
+        stored = dict(stored, meetings=stored["meetings"] + take_moved(snapshots, fresh, day))
+        snapshots[day.isoformat()] = merge_snapshot(stored, fresh, day)
         if follow:
             followed += follow_up(snapshots, day, source)
 
@@ -250,7 +274,7 @@ def export_sqlite(path, snapshots, manifest):
                 for doc in m.get("documents") or []:
                     rel = store.store_path(doc.get("url"))
                     entry = manifest.get(rel) if rel and doc.get("on_site_at_cutoff") else None
-                    entry = entry if entry and not entry.get("omitted") else {}
+                    entry = entry if store.is_stored(entry) else {}
                     key = doc_key(doc)
                     conn.execute(
                         "INSERT OR REPLACE INTO document VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

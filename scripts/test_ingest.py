@@ -278,6 +278,37 @@ class RunTest(unittest.TestCase):
         self.assertTrue(any(line.startswith("layout:") for line in found))
         self.assertTrue(any(line.startswith("csv:") for line in found))
 
+    def test_a_rescheduled_meeting_moves_to_its_new_day(self):
+        source = FakeLegCo({"2026-11-09": [meeting(1, "2026-11-09", [doc(PAPER)])],
+                            "2026-11-12": [meeting(1, "2026-11-12", [doc(PAPER)])]})
+        ingest.run([date(2026, 11, 9)], at("2026-11-09"), self.repo, source=source)
+        ingest.run([date(2026, 11, 12)], at("2026-11-12"), self.repo, source=source)
+        self.assertEqual(self.snapshot("2026-11-09")["meetings"], [])
+        moved = self.snapshot("2026-11-12")["meetings"][0]
+        self.assertEqual((moved["meeting_date"], moved["follow_up_until"]), ("2026-11-12", "2026-12-03"))
+        self.assertEqual(check_data.problems(self.repo)[0], [])
+
+    def test_an_open_meeting_past_its_window_expires_without_a_reread(self):
+        day = "2026-11-09"
+        source = FakeLegCo({day: [meeting(1, day, [doc(MINUTES, role="minutes", label=None, on_site=False)])]})
+        ingest.run([date(2026, 11, 9)], at(day), self.repo, source=source)
+        source.refresh = lambda *_: self.fail("a meeting past its window is not read again")
+        ingest.run([date(2026, 12, 15)], at("2026-12-15"), self.repo, source=source)
+        self.assertEqual(self.snapshot(day)["meetings"][0]["status"], "expired")
+
+    def test_a_pdf_that_keeps_failing_is_given_up_after_the_cap(self):
+        day = "2026-11-09"
+        bad = FakeLegCo({day: [meeting(1, day, [doc(PAPER)])]}, body=b"Not Found")
+        codes = [quiet(ingest.main, ["--repo", str(self.repo)], now=at(day) + timedelta(days=n), source=bad)
+                 for n in range(store.MAX_FAILED_DOWNLOADS + 1)]
+        self.assertEqual(codes[:-1], [3] * store.MAX_FAILED_DOWNLOADS)
+        self.assertEqual(codes[-1], 0)
+        self.assertEqual(len(bad.fetched), store.MAX_FAILED_DOWNLOADS)
+        self.assertIn("omitted", store.load_manifest(self.repo)[store.store_path(PAPER)])
+        row = rows_from(self.snapshot(day), store.load_manifest(self.repo))[0]
+        self.assertEqual(row["本地路徑"], "")
+        self.assertEqual(check_data.problems(self.repo)[0], [])
+
     def test_loaded_snapshots_are_keyed_by_date(self):
         ingest.run([date(2026, 11, 9)], at("2026-11-09"), self.repo, source=FakeLegCo())
         self.assertEqual(list(load_snapshots(self.repo)), ["2026-11-09"])

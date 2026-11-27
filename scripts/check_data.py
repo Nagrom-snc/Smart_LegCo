@@ -70,9 +70,9 @@ def problems(repo, rehash=False):
         expected = store.store_path(entry.get("url"))
         if expected != rel:
             found.append(f"manifest: {rel} should be at {expected} for {entry.get('url')}")
-        if entry.get("omitted"):
+        if not store.is_stored(entry):
             if rel in on_disk:
-                found.append(f"manifest: {rel} is marked omitted but the file is on disk")
+                found.append(f"manifest: {rel} has no sha256 or is omitted but the file is on disk")
             continue
         if rel not in on_disk:
             found.append(f"manifest: {rel} is listed but missing on disk")
@@ -97,7 +97,7 @@ def problems(repo, rehash=False):
     if not csv_path.is_file() or csv_path.read_bytes().decode("utf-8-sig") != expected_csv:
         found.append("csv: data/meetings.csv is not what the snapshots and manifest produce; run scripts/export_meetings_csv.py")
 
-    pending = sorted(url for url in pdf_urls if store.store_path(url) not in manifest)
+    pending = sorted(url for url in pdf_urls if not store.is_stored(manifest.get(store.store_path(url))) and not (manifest.get(store.store_path(url)) or {}).get("omitted"))
     shared = sum(1 for urls in by_hash.values() if len(urls) > 1)
     return found, {"pdf_stored": len(on_disk), "pdf_pending_download": len(pending), "same_bytes_at_several_urls": shared}
 

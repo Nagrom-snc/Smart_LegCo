@@ -22,6 +22,7 @@ from pathlib import Path
 
 LEGCO_HOST = "www.legco.gov.hk"
 MAX_STORED_PDF = 100_000_000
+MAX_FAILED_DOWNLOADS = 7
 MANIFEST = "data/pdf/manifest.json"
 
 
@@ -78,9 +79,14 @@ def write_if_changed(path, text):
     return True
 
 
+def is_stored(entry):
+    """A manifest entry describes a file on disk only once it has a sha256."""
+    return bool(entry and entry.get("sha256") and not entry.get("omitted"))
+
+
 def stored(manifest, repo, rel):
     entry = manifest.get(rel)
-    if not entry or entry.get("omitted"):
+    if not is_stored(entry):
         return False
     target = Path(repo) / rel
     return target.is_file() and target.stat().st_size == entry.get("bytes")
@@ -90,7 +96,8 @@ def download_missing(urls, repo, manifest, get, now):
     """Fetch every PDF URL whose file is not stored yet. Mutates manifest.
 
     Returns (saved, failed, omitted) as lists of repo-relative paths;
-    failed holds (path, http_status) pairs and is retried on the next run.
+    failed holds (path, http_status) pairs. A URL is retried on later runs
+    until it has failed MAX_FAILED_DOWNLOADS times, then marked omitted.
     """
     saved, failed, omitted = [], [], []
     for url in sorted(set(urls)):
@@ -99,6 +106,10 @@ def download_missing(urls, repo, manifest, get, now):
             continue
         code, _headers, body = get(url)
         if code != 200 or not body.startswith(b"%PDF"):
+            entry = manifest.setdefault(rel, {"url": url})
+            entry["failed_downloads"] = entry.get("failed_downloads", 0) + 1
+            if entry["failed_downloads"] >= MAX_FAILED_DOWNLOADS:
+                entry["omitted"] = f"download failed {entry['failed_downloads']} times, last HTTP {code}"
             failed.append((rel, code))
             continue
         if len(body) > MAX_STORED_PDF:

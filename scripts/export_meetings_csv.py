@@ -90,7 +90,7 @@ def rows_from(snapshot, manifest):
             row["網址"] = doc.get("url") or ""
             rel = store.store_path(doc.get("url"))
             entry = manifest.get(rel) if rel and doc.get("on_site_at_cutoff") else None
-            if entry and not entry.get("omitted"):
+            if store.is_stored(entry):
                 row["本地路徑"] = rel
                 row["下載時間"] = entry.get("downloaded_at") or ""
                 row["SHA256"] = entry.get("sha256") or ""
