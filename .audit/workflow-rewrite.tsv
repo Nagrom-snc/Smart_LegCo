@@ -1,0 +1,23 @@
+ts	phase	decision	why	evidence	result
+2026-11-27T19:13:40Z	frame	reproduced 7 bugs and read 2 more from code before changing anything	need the bug list to scope the rewrite	scratchpad/audit.py; review reply	9 bugs, 7 reproduced
+2026-11-27T19:13:40Z	frame	re-checked after PR #18 merged	user merged mid-run	origin/main 801cb9d	votes bug fixed; new bc09 not in HOMES, same PDF stored twice; both 11-27 branches conflict with main
+2026-11-27T19:13:40Z	frame	chose layout A (path from URL) without waiting for the user's pick	reversible by migration script; user asked for the rewrite; B keeps the hand table that broke again on bc09	audit after #18	open: user confirms before merge
+2026-11-27T19:13:40Z	frame	live LegCo run not possible here	legco.gov.hk TLS fails through this proxy even with the proxy CA; won't disable verification	curl --cacert exit 60	P9 INCONCLUSIVE, needs workflow_dispatch
+2026-11-27T19:17:01Z	harness	wrote check_data.py and ran it on main before any change	need old-vs-new numbers	scratchpad/baseline_check.txt	main: 366 problems, exit 1
+2026-11-27T19:17:01Z	migrate	moved 341 PDFs and 24 snapshots to the URL layout with migrate_layout.py	path must come from the URL alone	commit 5fbc452; check_data --hash	0 problems, 341 stored, 0 pending
+2026-11-27T19:17:01Z	migrate	ran the migration a second time	must be safe to rerun	sha256 of every non-PDF file before and after	byte-identical
+2026-11-27T19:17:01Z	migrate	compared meetings.csv before and after	the CSV is what people open	521 rows both; only 本地路徑 differs; SHA256 and 下載時間 unchanged	VERIFIED
+2026-11-27T19:17:01Z	migrate	marked the 345 MB cm20261125-sp109-c.pdf as omitted in the manifest	otherwise CI downloads 345 MB once just to skip it	data/pdf/manifest.json	1 omitted entry
+2026-11-27T19:17:01Z	migrate	broke the working tree with git checkout -- . while testing idempotency, restored from stash and re-ran from clean main	mistake; re-ran rather than trusting a half state	this row	re-run gave the same numbers
+2026-11-27T19:24:21Z	ingest	rewrote ingest.py around merge-into-snapshot, catch-up and write-the-day-last	fixes bugs 2,5,7,8,9 at the root	commit 0697425; scripts/test_ingest.py 20 tests	tests green
+2026-11-27T19:24:21Z	ingest	an empty repo now ingests only the due day	first test run showed catch-up would backfill 14 days on a fresh repo	test_a_run_that_crashes_while_downloading_is_redone	fixed, tests green
+2026-11-27T19:24:21Z	ingest	mutation-tested the fixes	a test that passes on broken code proves nothing	6 mutations: 5 caught; write order among snapshots not covered	PLAUSIBLE for that one line
+2026-11-27T19:24:21Z	ingest	replayed 2026-11-26 from the real snapshots on a depth-1 clone	old code rewrote 804 lines in this exact setup	scratchpad/shallow2; git diff empty	0 lines changed, check_data 0 problems
+2026-11-27T19:24:21Z	ci	simulated the workflow shell with a stub ingest, fake gh and a bare remote	cannot run Actions here	scratchpad/sim_workflow.py	ok, exit 3, crash, rerun, no-change all as designed
+2026-11-27T19:24:21Z	ci	kept PR-then-merge rather than pushing to main	keeps a per-day record; fails loudly if branch protection blocks it	.github/workflows/daily-ingest.yml	open: user confirms repo allows squash merge by GITHUB_TOKEN
+2026-11-27T19:24:21Z	docs	marked the TLA+ spec and statechart as describing the old version	catch-up changed the missed-day path; TLC not rerun here	docs/daily-meeting-ingest-plan.md	open
+2026-11-27T19:26:49Z	review	second reader (different model) reviewed the trail and diff	self-review misses things	subagent report in session	5 code flags, 4 trail flags
+2026-11-27T19:26:49Z	review	fixed 3 flags: rescheduled meet_id, missed expiry, permanent 404	each would block or redden every future run	commit 5c8f3ef; 3 new tests	23 tests green; real-data shallow replay still 0 lines
+2026-11-27T19:26:49Z	review	did not fix: a PDF replaced at the same URL is never re-fetched	old code had the same gap; needs a design (compare Last-Modified) not a patch	scripts/store.py stored()	open
+2026-11-27T19:26:49Z	review	corrected the ingest row: bug 9 is covered by a unit test, not a live run	row overstated the evidence	test_follow_up_completes_a_meeting_and_a_replay_keeps_the_minutes	VERIFIED by test; live run still INCONCLUSIVE
+2026-11-27T19:26:49Z	review	copied the workflow simulator into .audit/	evidence must be rerunnable from the repo	.audit/sim_workflow.py	done
