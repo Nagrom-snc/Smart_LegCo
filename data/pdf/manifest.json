@@ -1138,6 +1138,12 @@
     "sha256": "f421c22f50e5c79aa1d9883dd9a6d7978ab2db48ec60b52c2324d5ba4fb2adea",
     "url": "https://www.legco.gov.hk/yr2026/chinese/hc/sub_com/hs01/papers/hs0120261106cb1-1354-3-c.pdf"
   },
+  "data/pdf/yr2026/hc/sub_com/hs51/minutes/hs5120261123.pdf": {
+    "bytes": 1033423,
+    "downloaded_at": "2026-11-28T12:22:04.890000+00:00",
+    "sha256": "c4f09d721702fc30fc58d185c0fc9d89bdaf1c00212f8f038102a31e84b43767",
+    "url": "https://www.legco.gov.hk/yr2026/chinese/hc/sub_com/hs51/minutes/hs5120261123.pdf"
+  },
   "data/pdf/yr2026/hc/sub_com/hs51/papers/hs5120261123cb2-1587-1-c.pdf": {
     "bytes": 447657,
     "downloaded_at": "2026-11-23T22:17:20+00:00",
@@ -1311,6 +1317,12 @@
     "downloaded_at": "2026-11-23T22:17:20+00:00",
     "sha256": "56c404d877e1ac715e344ccf0bdecdfd237816b88b703c913718bac361c7230b",
     "url": "https://www.legco.gov.hk/yr2026/chinese/panels/ajls/minutes/ajls20261026.pdf"
+  },
+  "data/pdf/yr2026/panels/ajls/minutes/ajls20261123.pdf": {
+    "bytes": 1253624,
+    "downloaded_at": "2026-11-28T12:22:04.890000+00:00",
+    "sha256": "ddd11f131bcab90f3ce5d5ccc4d4fbec2ed404c1cde63eab4b037512ae286551",
+    "url": "https://www.legco.gov.hk/yr2026/chinese/panels/ajls/minutes/ajls20261123.pdf"
   },
   "data/pdf/yr2026/panels/ajls/papers/ajls20261123cb3-1406-1-c.pdf": {
     "bytes": 378811,
