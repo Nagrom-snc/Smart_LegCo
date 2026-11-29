@@ -22,6 +22,9 @@ data/pdf/manifest.json           bytes, sha256 and download time of each stored 
 data/meetings.csv                generated from the two above; never edit by hand
 ```
 
+The full tree, who calls whom, and the day, meeting and PDF state charts are in
+`docs/repo-structure.md` and `docs/daily-meeting-ingest-plan.md`.
+
 A PDF's path comes from its URL alone. Do not add committee or date folders,
 and do not add a table of committees: a new committee must need no code change.
 
