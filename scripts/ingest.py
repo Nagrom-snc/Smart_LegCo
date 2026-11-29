@@ -72,10 +72,15 @@ class LegCo:
 
 
 def doc_key(doc):
-    url = (doc.get("url") or "").strip()
-    if url:
-        return url
-    return (doc.get("role"), (doc.get("paper_label") or "").strip(), (doc.get("title") or "").strip())
+    """One listing on an agenda. The same PDF linked under two items, or by two
+    link texts, is two listings and two CSV rows, as the agenda shows it."""
+    return (
+        doc.get("role") or "",
+        doc.get("item_key") or "",
+        (doc.get("paper_label") or "").strip(),
+        (doc.get("title") or "").strip(),
+        (doc.get("url") or "").strip(),
+    )
 
 
 def merge_by(old, new, key):
@@ -300,7 +305,7 @@ def export_sqlite(path, snapshots, manifest):
                     key = doc_key(doc)
                     conn.execute(
                         "INSERT OR REPLACE INTO document VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (m["meet_id"], doc.get("role"), key if isinstance(key, str) else "|".join(key), doc.get("paper_label"),
+                        (m["meet_id"], doc.get("role"), "|".join(key), doc.get("paper_label"),
                          doc.get("title"), doc.get("url"), rel if entry else None, doc.get("item_key"),
                          1 if doc.get("on_site_at_cutoff") else 0, entry.get("sha256"), entry.get("downloaded_at")),
                     )

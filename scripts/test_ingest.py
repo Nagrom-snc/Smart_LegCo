@@ -142,6 +142,17 @@ class MergeTest(unittest.TestCase):
         second = doc(f"{LEGCO}/yr2026/chinese/counmtg/papers/q2.pdf", label="質詢")
         self.assertEqual(len(ingest.merge_documents([first], [second])), 2)
 
+    def test_one_pdf_listed_under_two_items_stays_two_rows(self):
+        first = doc(MINUTES, label="2026年11月4日")
+        first["item_key"] = "I"
+        second = doc(MINUTES, label="會議紀要")
+        second["item_key"] = "I"
+        third = doc(MINUTES, label="會議紀要")
+        third["item_key"] = "II"
+        listed = [first, second, third]
+        self.assertEqual(ingest.merge_documents(listed, []), listed)
+        self.assertEqual(ingest.merge_documents(listed, [dict(d) for d in listed]), listed)
+
     def test_a_document_seen_on_the_site_is_not_lost_when_reread_later(self):
         seen = doc(PAPER)
         reuploaded = dict(seen, on_site_at_cutoff=False, last_modified="2026-11-30T09:00:00+00:00")
