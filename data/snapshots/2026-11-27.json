@@ -588,6 +588,61 @@
           "paper_label": null,
           "title": "會議紀要",
           "item_key": null
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月4日",
+          "title": "2026年11月4日",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "I"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/pwsc/minutes/pwsc20261104.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-16T04:16:53+00:00",
+          "bytes": 1225425,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月4日",
+          "title": "2026年11月4日",
+          "item_key": "II"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/fc/esc/minutes/esc20261111.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-23T03:13:27+00:00",
+          "bytes": 1091263,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "2026年11月11日",
+          "title": "2026年11月11日",
+          "item_key": "III"
+        },
+        {
+          "url": "https://www.legco.gov.hk/yr2026/chinese/panels/ajls/minutes/ajls20261026.pdf",
+          "http_status": 200,
+          "last_modified": "2026-11-05T06:19:09+00:00",
+          "bytes": 1281869,
+          "on_site_at_cutoff": true,
+          "role": "agenda_paper",
+          "paper_label": "會議紀要",
+          "title": "會議紀要",
+          "item_key": "III"
         }
       ],
       "motions": []
