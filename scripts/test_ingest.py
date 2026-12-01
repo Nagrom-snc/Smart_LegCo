@@ -136,6 +136,43 @@ class BoundaryTest(unittest.TestCase):
         )
 
 
+class NoAgendaYetTest(unittest.TestCase):
+    """LegCo lists some meetings before their agenda page exists (30 Nov 2026)."""
+
+    def setUp(self):
+        self.calls = []
+        self.real_get = fetch_day.get
+        fetch_day.get = lambda url, method="GET": self.calls.append(url) or (404, {}, b"")
+
+    def tearDown(self):
+        fetch_day.get = self.real_get
+
+    def test_a_meeting_with_no_agenda_url_is_kept_open_without_a_request(self):
+        for empty in ("", None):
+            row = {"meet_id": 9, "agenda_url_chi": empty, "subject_chi": "福利事務委員會會議",
+                   "start_date_time": "2026-11-30T10:45:00", "venue_name_chi": "會議室1", "meeting_type_chi": "開放"}
+            m = fetch_day.one_meeting(row, date(2026, 11, 30), fetch_day.cutoff_for(date(2026, 11, 30)), [])
+            self.assertEqual((m["status"], m["documents"], m["agenda_url"]), ("open", [], ""))
+        self.assertEqual(self.calls, [])
+
+    def test_follow_up_looks_up_an_agenda_url_that_was_missing(self):
+        real = (fetch_day.meetings_on, fetch_day.votes_on)
+        fetch_day.meetings_on = lambda day: [{"meet_id": 1, "agenda_url_chi": AGENDA}]
+        fetch_day.votes_on = lambda day, cutoff: ([], [])
+        try:
+            stored = dict(meeting(1, "2026-11-30", []), agenda_url="")
+            fresh = ingest.LegCo().refresh(stored, fetch_day.cutoff_for(date(2026, 12, 1)))
+        finally:
+            fetch_day.meetings_on, fetch_day.votes_on = real
+        self.assertEqual(fresh["agenda_url"], AGENDA)
+        self.assertIn(AGENDA, self.calls)
+
+    def test_a_later_reread_keeps_a_known_agenda_url(self):
+        known = meeting(1, "2026-11-30", [])
+        later = dict(known, agenda_url="")
+        self.assertEqual(ingest.merge_meeting(known, later)["agenda_url"], AGENDA)
+
+
 class MergeTest(unittest.TestCase):
     def test_two_documents_with_one_label_stay_two(self):
         first = doc(f"{LEGCO}/yr2026/chinese/counmtg/papers/q1.pdf", label="質詢")

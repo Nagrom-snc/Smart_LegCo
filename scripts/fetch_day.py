@@ -176,8 +176,10 @@ def cutoff_for(day):
 
 def one_meeting(row, day, cutoff, kept_votes):
     cutoff_utc = cutoff.astimezone(timezone.utc)
-    agenda_url = row["agenda_url_chi"]
-    code, headers, body = get(agenda_url)
+    agenda_url = row.get("agenda_url_chi") or ""
+    # LegCo can list a meeting before its agenda page exists. Keep it open;
+    # follow-up looks the URL up again.
+    code, headers, body = get(agenda_url) if agenda_url else (None, None, b"")
     page_modified = last_modified(headers)
     page_ready = code == 200 and page_modified is not None and page_modified <= cutoff_utc
     items, documents = ([], [])

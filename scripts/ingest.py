@@ -60,9 +60,13 @@ class LegCo:
         day = date.fromisoformat(meeting["meeting_date"])
         if (day, cutoff) not in self._votes:
             self._votes[(day, cutoff)] = fetch_day.votes_on(day, cutoff)[0]
+        agenda_url = meeting.get("agenda_url") or ""
+        if not agenda_url:
+            listed = [r for r in fetch_day.meetings_on(day) if r.get("meet_id") == meeting["meet_id"]]
+            agenda_url = (listed[0].get("agenda_url_chi") or "") if listed else ""
         row = {
             "meet_id": meeting["meet_id"],
-            "agenda_url_chi": meeting["agenda_url"],
+            "agenda_url_chi": agenda_url,
             "subject_chi": meeting["committee_name"],
             "start_date_time": meeting["start_time"],
             "venue_name_chi": meeting["venue_name"],
@@ -105,7 +109,7 @@ def merge_meeting(old, new):
         return new
     merged = dict(old)
     for field in ("start_time", "committee_name", "agenda_url", "venue_name", "meeting_type"):
-        if new.get(field) is not None:
+        if new.get(field) not in (None, ""):
             merged[field] = new[field]
     if (new.get("agenda_page") or {}).get("on_site_at_cutoff") or not (old.get("agenda_page") or {}).get("on_site_at_cutoff"):
         merged["agenda_page"] = new.get("agenda_page")
